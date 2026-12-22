@@ -103,12 +103,23 @@ class OwnerController {
 			lastName = lastName.strip();
 		}
 
-		// find owners by last name
-		Page<Owner> ownersResults = findPaginatedForOwnersLastName(page, lastName);
+		String city = owner.getCity();
+		if (city == null) {
+			city = ""; // empty string signifies broadest possible search
+		}
+		else {
+			city = city.strip();
+		}
+
+		// find owners by last name and city
+		Page<Owner> ownersResults = findPaginatedForOwnersLastNameAndCity(page, lastName, city);
 		if (page < 1 || page > Math.max(ownersResults.getTotalPages(), 1)) {
 			redirectAttributes.addAttribute("page", 1);
 			if (!lastName.isEmpty()) {
 				redirectAttributes.addAttribute("lastName", lastName);
+			}
+			if (!city.isEmpty()) {
+				redirectAttributes.addAttribute("city", city);
 			}
 			return "redirect:/owners";
 		}
@@ -127,6 +138,7 @@ class OwnerController {
 
 		// multiple owners found
 		model.addAttribute("lastName", lastName);
+		model.addAttribute("city", city);
 		return addPaginationModel(page, model, ownersResults);
 	}
 
@@ -139,11 +151,16 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
-	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
+	private Page<Owner> findPaginatedForOwnersLastNameAndCity(int page, String lastname, String city) {
 		int pageSize = 5;
 		int validatedPage = Math.max(page, 1);
 		Pageable pageable = PageRequest.of(validatedPage - 1, pageSize);
-		return owners.findByLastNameStartingWith(lastname, pageable);
+		if (city.isEmpty()) {
+			return owners.findByLastNameStartingWith(lastname, pageable);
+		}
+		else {
+			return owners.findByLastNameStartingWithAndCityStartingWith(lastname, city, pageable);
+		}
 	}
 
 	@GetMapping("/owners/{ownerId}/edit")
