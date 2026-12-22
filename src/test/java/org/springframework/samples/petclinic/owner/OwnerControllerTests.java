@@ -196,9 +196,11 @@ class OwnerControllerTests {
 			.getContentAsString();
 
 		// Each destination has a numbered link and two navigation arrows.
-		assertThat(StringUtils.countOccurrencesOf(html, "href=\"/owners?page=1&amp;lastName=Franklin\"")).isEqualTo(3);
+		assertThat(StringUtils.countOccurrencesOf(html, "href=\"/owners?page=1&amp;lastName=Franklin&amp;city=\""))
+			.isEqualTo(3);
 
-		assertThat(StringUtils.countOccurrencesOf(html, "href=\"/owners?page=3&amp;lastName=Franklin\"")).isEqualTo(3);
+		assertThat(StringUtils.countOccurrencesOf(html, "href=\"/owners?page=3&amp;lastName=Franklin&amp;city=\""))
+			.isEqualTo(3);
 	}
 
 	@Test
